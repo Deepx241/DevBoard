@@ -45,7 +45,9 @@ function SummaryCards() {
                 <i className={`bi ${stat.icon} text-${stat.color} fs-4`}></i>
               </div>
 
-              <h2 className="fw-bold mb-1">{stat.value}</h2>
+              <h2 className="fw-bold mb-1 text-white">
+                {stat.value}
+              </h2>
 
               <small className="text-secondary">
                 {stat.description}
