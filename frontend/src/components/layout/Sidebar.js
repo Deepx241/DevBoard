@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 
 function Sidebar() {
   return (
@@ -10,6 +11,7 @@ function Sidebar() {
       aria-labelledby="sidebarLabel"
       style={{ width: '260px' }}
     >
+      {/* Mobile Sidebar Header */}
       <div className="offcanvas-header border-bottom border-secondary d-lg-none">
         <h5 className="offcanvas-title" id="sidebarLabel">
           Dev<span className="text-primary">Board</span>
@@ -24,61 +26,95 @@ function Sidebar() {
       </div>
 
       <div className="offcanvas-body d-flex flex-column p-3">
+
+        {/* Workspace Navigation */}
         <small className="text-secondary fw-semibold mb-4">
           WORKSPACE
         </small>
 
         <ul className="nav nav-pills flex-column gap-2">
+
           <li>
-            <button className="nav-link active text-start w-100">
+            <NavLink
+              exact
+              to="/"
+              className="nav-link text-secondary text-start w-100"
+              activeClassName="active"
+            >
               <i className="bi bi-grid me-3"></i>
               Overview
-            </button>
+            </NavLink>
           </li>
 
           <li>
-            <button className="nav-link text-secondary text-start w-100">
+            <NavLink
+              to="/tasks"
+              className="nav-link text-secondary text-start w-100"
+              activeClassName="active"
+            >
               <i className="bi bi-check2-square me-3"></i>
               My Tasks
-            </button>
+            </NavLink>
           </li>
 
           <li>
-            <button className="nav-link text-secondary text-start w-100">
+            <NavLink
+              to="/projects"
+              className="nav-link text-secondary text-start w-100"
+              activeClassName="active"
+            >
               <i className="bi bi-kanban me-3"></i>
               Projects
-            </button>
+            </NavLink>
           </li>
 
           <li>
-            <button className="nav-link text-secondary text-start w-100">
+            <NavLink
+              to="/calendar"
+              className="nav-link text-secondary text-start w-100"
+              activeClassName="active"
+            >
               <i className="bi bi-calendar3 me-3"></i>
               Calendar
-            </button>
+            </NavLink>
           </li>
+
         </ul>
 
+        {/* Management Navigation */}
         <div className="mt-auto">
+
           <small className="text-secondary fw-semibold d-block mb-4">
             MANAGEMENT
           </small>
 
           <ul className="nav nav-pills flex-column gap-2">
+
             <li>
-              <button className="nav-link text-secondary text-start w-100">
+              <NavLink
+                to="/team"
+                className="nav-link text-secondary text-start w-100"
+                activeClassName="active"
+              >
                 <i className="bi bi-people me-3"></i>
                 Team
-              </button>
+              </NavLink>
             </li>
 
             <li>
-              <button className="nav-link text-secondary text-start w-100">
+              <NavLink
+                to="/settings"
+                className="nav-link text-secondary text-start w-100"
+                activeClassName="active"
+              >
                 <i className="bi bi-gear me-3"></i>
                 Settings
-              </button>
+              </NavLink>
             </li>
+
           </ul>
         </div>
+
       </div>
     </aside>
   );
