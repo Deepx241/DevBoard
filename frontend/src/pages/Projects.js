@@ -100,6 +100,38 @@ function Projects() {
       {/* Project Statistics */}
       <ProjectStats />
 
+      {/* Project Status Legend */}
+      <div className="card bg-dark border-secondary mb-4">
+        <div className="card-body py-3">
+          <h6 className="text-white fw-bold mb-3">
+            Project Status Guide
+          </h6>
+
+          <div className="d-flex flex-wrap gap-4">
+            <div className="d-flex align-items-center gap-2">
+              <span className="badge bg-primary">Active</span>
+              <small className="text-secondary">
+                Currently working
+              </small>
+            </div>
+
+            <div className="d-flex align-items-center gap-2">
+              <span className="badge bg-warning text-dark">On Hold</span>
+              <small className="text-secondary">
+                Temporarily paused
+              </small>
+            </div>
+
+            <div className="d-flex align-items-center gap-2">
+              <span className="badge bg-success">Completed</span>
+              <small className="text-secondary">
+                Successfully finished
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Search and Filters */}
       <ProjectFilters
         search={search}
