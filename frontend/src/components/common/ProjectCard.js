@@ -1,6 +1,7 @@
+
 import React from 'react';
 
-function ProjectCard({ project, onEdit }) {
+function ProjectCard({ project, onEdit, onDelete }) {
   return (
     <div className="card bg-dark border-secondary h-100">
       <div className="card-body">
@@ -60,8 +61,12 @@ function ProjectCard({ project, onEdit }) {
               Edit
             </button>
 
-            <button className="btn btn-outline-secondary btn-sm">
-              View Project
+            <button
+              className="btn btn-outline-danger btn-sm"
+              onClick={() => onDelete(project.id)}
+            >
+              <i className="bi bi-trash me-1"></i>
+              Delete
             </button>
           </div>
         </div>
