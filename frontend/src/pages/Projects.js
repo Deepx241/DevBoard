@@ -6,47 +6,12 @@ import ProjectStats from '../components/common/ProjectStats';
 import ProjectFilters from '../components/common/ProjectFilters';
 import ProjectModal from '../components/common/ProjectModal';
 
-function Projects() {
-  const [projects, setProjects] = useState([
-    {
-      id: 1,
-      name: 'MovieFlux',
-      category: 'Web Development',
-      status: 'Active',
-      statusColor: 'primary',
-      description: 'A movie discovery platform built using React and OMDb API.',
-      progress: 75,
-      progressColor: 'primary',
-      deadline: '2026-12-30'
-    },
-    {
-      id: 2,
-      name: 'CollegeIQ',
-      category: 'Full Stack',
-      status: 'Completed',
-      statusColor: 'success',
-      description: 'A platform to discover, compare and review colleges.',
-      progress: 100,
-      progressColor: 'success',
-      deadline: '2026-11-20'
-    },
-    {
-      id: 3,
-      name: 'Problem Tracker',
-      category: 'Productivity',
-      status: 'Active',
-      statusColor: 'primary',
-      description: 'Track coding problems and monitor your DSA progress.',
-      progress: 45,
-      progressColor: 'info',
-      deadline: '2027-01-15'
-    }
-  ]);
-
+function Projects({ projects, setProjects }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All');
   const [showModal, setShowModal] = useState(false);
 
+  // Add a new project to the shared projects array
   const handleCreateProject = (newProject) => {
     setProjects((prevProjects) => [
       ...prevProjects,
@@ -65,6 +30,7 @@ function Projects() {
     setShowModal(false);
   };
 
+  // Search and filter projects
   const filteredProjects = projects.filter((project) => {
     const matchesSearch =
       project.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -98,9 +64,9 @@ function Projects() {
       </div>
 
       {/* Project Statistics */}
-      <ProjectStats />
+      <ProjectStats projects={projects} />
 
-      {/* Project Status Legend */}
+      {/* Project Status Guide */}
       <div className="card bg-dark border-secondary mb-4">
         <div className="card-body py-3">
           <h6 className="text-white fw-bold mb-3">
