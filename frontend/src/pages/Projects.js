@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 
 import ProjectCard from '../components/common/ProjectCard';
@@ -9,8 +10,6 @@ function Projects({ projects, setProjects }) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All');
   const [showModal, setShowModal] = useState(false);
-
-  // Stores the project currently being edited
   const [editingProject, setEditingProject] = useState(null);
 
   // Create a new project
@@ -32,13 +31,13 @@ function Projects({ projects, setProjects }) {
     setShowModal(false);
   };
 
-  // Open modal with the selected project's details
+  // Select project for editing
   const handleEditProject = (project) => {
     setEditingProject(project);
     setShowModal(true);
   };
 
-  // Update an existing project
+  // Update existing project
   const handleUpdateProject = (updatedProject) => {
     setProjects((prevProjects) =>
       prevProjects.map((project) =>
@@ -61,7 +60,20 @@ function Projects({ projects, setProjects }) {
     setShowModal(false);
   };
 
-  // Close modal and clear editing state
+  // Delete project
+  const handleDeleteProject = (projectId) => {
+    const confirmDelete = window.confirm(
+      'Are you sure you want to delete this project?'
+    );
+
+    if (!confirmDelete) return;
+
+    setProjects((prevProjects) =>
+      prevProjects.filter((project) => project.id !== projectId)
+    );
+  };
+
+  // Close modal
   const handleCloseModal = () => {
     setShowModal(false);
     setEditingProject(null);
@@ -116,23 +128,17 @@ function Projects({ projects, setProjects }) {
           <div className="d-flex flex-wrap gap-4">
             <div className="d-flex align-items-center gap-2">
               <span className="badge bg-primary">Active</span>
-              <small className="text-secondary">
-                Currently working
-              </small>
+              <small className="text-secondary">Currently working</small>
             </div>
 
             <div className="d-flex align-items-center gap-2">
               <span className="badge bg-warning text-dark">On Hold</span>
-              <small className="text-secondary">
-                Temporarily paused
-              </small>
+              <small className="text-secondary">Temporarily paused</small>
             </div>
 
             <div className="d-flex align-items-center gap-2">
               <span className="badge bg-success">Completed</span>
-              <small className="text-secondary">
-                Successfully finished
-              </small>
+              <small className="text-secondary">Successfully finished</small>
             </div>
           </div>
         </div>
@@ -154,15 +160,14 @@ function Projects({ projects, setProjects }) {
               <ProjectCard
                 project={project}
                 onEdit={handleEditProject}
+                onDelete={handleDeleteProject}
               />
             </div>
           ))
         ) : (
           <div className="col-12 text-center py-5">
             <i className="bi bi-folder2-open fs-1 text-secondary"></i>
-
             <h5 className="mt-3">No projects found</h5>
-
             <p className="text-secondary">
               Try changing your search or filters.
             </p>
@@ -170,7 +175,7 @@ function Projects({ projects, setProjects }) {
         )}
       </div>
 
-      {/* Create / Edit Project Modal */}
+      {/* Create / Edit Modal */}
       <ProjectModal
         show={showModal}
         onClose={handleCloseModal}
