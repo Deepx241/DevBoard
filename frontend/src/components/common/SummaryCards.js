@@ -1,35 +1,47 @@
 
 import React from 'react';
 
-function SummaryCards() {
+function SummaryCards({ projects }) {
+  const totalProjects = projects.length;
+
+  const activeProjects = projects.filter(
+    (project) => project.status === 'Active'
+  ).length;
+
+  const completedProjects = projects.filter(
+    (project) => project.status === 'Completed'
+  ).length;
+
   const stats = [
     {
       title: 'Total Projects',
-      value: '12',
+      value: totalProjects,
       icon: 'bi-kanban',
       color: 'primary',
       description: 'Across your workspace'
     },
     {
-      title: 'My Tasks',
-      value: '24',
-      icon: 'bi-list-task',
+      title: 'Active Projects',
+      value: activeProjects,
+      icon: 'bi-activity',
       color: 'info',
-      description: 'Tasks assigned to you'
+      description: 'Currently in progress'
     },
     {
-      title: 'Completed Tasks',
-      value: '18',
+      title: 'Completed Projects',
+      value: completedProjects,
       icon: 'bi-check-circle',
       color: 'success',
       description: 'Successfully completed'
     },
     {
-      title: 'Overdue Tasks',
-      value: '3',
-      icon: 'bi-clock-history',
-      color: 'danger',
-      description: 'Tasks past their deadline'
+      title: 'On Hold Projects',
+      value: projects.filter(
+        (project) => project.status === 'On Hold'
+      ).length,
+      icon: 'bi-pause-circle',
+      color: 'warning',
+      description: 'Temporarily paused'
     }
   ];
 
