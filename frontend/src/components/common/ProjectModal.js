@@ -1,40 +1,68 @@
+import React, { useEffect, useState } from 'react';
 
-import React, { useState } from 'react';
+const initialFormData = {
+  name: '',
+  description: '',
+  category: '',
+  status: 'Active',
+  deadline: ''
+};
 
-function ProjectModal({ show, onClose, onCreate }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    category: '',
-    status: 'Active',
-    deadline: ''
-  });
+function ProjectModal({
+  show,
+  onClose,
+  onCreate,
+  editingProject,
+  onUpdate
+}) {
+  const [formData, setFormData] = useState(initialFormData);
 
+  // Populate form when editing, otherwise reset it
+  useEffect(() => {
+    if (editingProject) {
+      setFormData({
+        name: editingProject.name || '',
+        description: editingProject.description || '',
+        category: editingProject.category || '',
+        status: editingProject.status || 'Active',
+        deadline: editingProject.deadline || ''
+      });
+    } else {
+      setFormData(initialFormData);
+    }
+  }, [editingProject, show]);
+
+  // Handle form input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData((prevData) => ({
+      ...prevData,
       [name]: value
-    });
+    }));
   };
 
+  // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    onCreate({
-      ...formData,
-      id: Date.now(),
-      progress: 0
-    });
+    if (editingProject) {
+      // Update existing project
+      onUpdate({
+        ...editingProject,
+        ...formData
+      });
+    } else {
+      // Create new project
+      onCreate({
+        ...formData,
+        id: Date.now(),
+        progress: 0
+      });
+    }
 
-    setFormData({
-      name: '',
-      description: '',
-      category: '',
-      status: 'Active',
-      deadline: ''
-    });
+    setFormData(initialFormData);
+    onClose();
   };
 
   if (!show) return null;
@@ -50,9 +78,10 @@ function ProjectModal({ show, onClose, onCreate }) {
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content bg-dark text-white border border-secondary">
 
+            {/* Modal Header */}
             <div className="modal-header border-secondary">
               <h5 className="modal-title fw-bold">
-                Create New Project
+                {editingProject ? 'Edit Project' : 'Create New Project'}
               </h5>
 
               <button
@@ -63,11 +92,14 @@ function ProjectModal({ show, onClose, onCreate }) {
               ></button>
             </div>
 
+            {/* Modal Form */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
 
+                {/* Project Name */}
                 <div className="mb-3">
                   <label className="form-label">Project Name</label>
+
                   <input
                     type="text"
                     className="form-control bg-dark text-white border-secondary"
@@ -79,8 +111,10 @@ function ProjectModal({ show, onClose, onCreate }) {
                   />
                 </div>
 
+                {/* Description */}
                 <div className="mb-3">
                   <label className="form-label">Description</label>
+
                   <textarea
                     className="form-control bg-dark text-white border-secondary"
                     name="description"
@@ -91,8 +125,10 @@ function ProjectModal({ show, onClose, onCreate }) {
                   ></textarea>
                 </div>
 
+                {/* Category */}
                 <div className="mb-3">
                   <label className="form-label">Category</label>
+
                   <input
                     type="text"
                     className="form-control bg-dark text-white border-secondary"
@@ -103,8 +139,10 @@ function ProjectModal({ show, onClose, onCreate }) {
                   />
                 </div>
 
+                {/* Status */}
                 <div className="mb-3">
                   <label className="form-label">Status</label>
+
                   <select
                     className="form-select bg-dark text-white border-secondary"
                     name="status"
@@ -117,8 +155,10 @@ function ProjectModal({ show, onClose, onCreate }) {
                   </select>
                 </div>
 
+                {/* Deadline */}
                 <div className="mb-3">
                   <label className="form-label">Deadline</label>
+
                   <input
                     type="date"
                     className="form-control bg-dark text-white border-secondary"
@@ -130,6 +170,7 @@ function ProjectModal({ show, onClose, onCreate }) {
 
               </div>
 
+              {/* Modal Footer */}
               <div className="modal-footer border-secondary">
                 <button
                   type="button"
@@ -140,7 +181,7 @@ function ProjectModal({ show, onClose, onCreate }) {
                 </button>
 
                 <button type="submit" className="btn btn-primary">
-                  Create Project
+                  {editingProject ? 'Save Changes' : 'Create Project'}
                 </button>
               </div>
             </form>

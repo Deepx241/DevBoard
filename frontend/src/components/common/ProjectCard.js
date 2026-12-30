@@ -1,7 +1,6 @@
-
 import React from 'react';
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, onEdit }) {
   return (
     <div className="card bg-dark border-secondary h-100">
       <div className="card-body">
@@ -12,12 +11,13 @@ function ProjectCard({ project }) {
             <h5 className="card-title text-white fw-bold mb-1">
               {project.name}
             </h5>
+
             <small className="text-secondary">
               {project.category}
             </small>
           </div>
 
-          <span className={`badge bg-${project.statusColor}`}>
+          <span className={`badge bg-${project.statusColor || 'primary'}`}>
             {project.status}
           </span>
         </div>
@@ -35,7 +35,7 @@ function ProjectCard({ project }) {
 
         <div className="progress bg-secondary mb-3" style={{ height: '6px' }}>
           <div
-            className={`progress-bar bg-${project.progressColor}`}
+            className={`progress-bar bg-${project.progressColor || 'primary'}`}
             role="progressbar"
             style={{ width: `${project.progress}%` }}
             aria-valuenow={project.progress}
@@ -44,16 +44,26 @@ function ProjectCard({ project }) {
           ></div>
         </div>
 
-        {/* Deadline */}
+        {/* Deadline and actions */}
         <div className="d-flex justify-content-between align-items-center">
           <small className="text-secondary">
             <i className="bi bi-calendar3 me-2"></i>
             {project.deadline}
           </small>
 
-          <button className="btn btn-outline-primary btn-sm">
-            View Project
-          </button>
+          <div className="d-flex gap-2">
+            <button
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => onEdit(project)}
+            >
+              <i className="bi bi-pencil me-1"></i>
+              Edit
+            </button>
+
+            <button className="btn btn-outline-secondary btn-sm">
+              View Project
+            </button>
+          </div>
         </div>
 
       </div>

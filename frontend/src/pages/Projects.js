@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import ProjectCard from '../components/common/ProjectCard';
@@ -11,7 +10,10 @@ function Projects({ projects, setProjects }) {
   const [status, setStatus] = useState('All');
   const [showModal, setShowModal] = useState(false);
 
-  // Add a new project to the shared projects array
+  // Stores the project currently being edited
+  const [editingProject, setEditingProject] = useState(null);
+
+  // Create a new project
   const handleCreateProject = (newProject) => {
     setProjects((prevProjects) => [
       ...prevProjects,
@@ -30,11 +32,46 @@ function Projects({ projects, setProjects }) {
     setShowModal(false);
   };
 
+  // Open modal with the selected project's details
+  const handleEditProject = (project) => {
+    setEditingProject(project);
+    setShowModal(true);
+  };
+
+  // Update an existing project
+  const handleUpdateProject = (updatedProject) => {
+    setProjects((prevProjects) =>
+      prevProjects.map((project) =>
+        project.id === updatedProject.id
+          ? {
+              ...project,
+              ...updatedProject,
+              statusColor:
+                updatedProject.status === 'Completed'
+                  ? 'success'
+                  : updatedProject.status === 'On Hold'
+                  ? 'warning'
+                  : 'primary'
+            }
+          : project
+      )
+    );
+
+    setEditingProject(null);
+    setShowModal(false);
+  };
+
+  // Close modal and clear editing state
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setEditingProject(null);
+  };
+
   // Search and filter projects
   const filteredProjects = projects.filter((project) => {
     const matchesSearch =
       project.name.toLowerCase().includes(search.toLowerCase()) ||
-      project.category.toLowerCase().includes(search.toLowerCase());
+      (project.category || '').toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus =
       status === 'All' ||
@@ -56,7 +93,10 @@ function Projects({ projects, setProjects }) {
 
         <button
           className="btn btn-primary"
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            setEditingProject(null);
+            setShowModal(true);
+          }}
         >
           <i className="bi bi-plus-lg me-2"></i>
           New Project
@@ -111,13 +151,18 @@ function Projects({ projects, setProjects }) {
         {filteredProjects.length > 0 ? (
           filteredProjects.map((project) => (
             <div className="col-12 col-md-6 col-xl-4" key={project.id}>
-              <ProjectCard project={project} />
+              <ProjectCard
+                project={project}
+                onEdit={handleEditProject}
+              />
             </div>
           ))
         ) : (
           <div className="col-12 text-center py-5">
             <i className="bi bi-folder2-open fs-1 text-secondary"></i>
+
             <h5 className="mt-3">No projects found</h5>
+
             <p className="text-secondary">
               Try changing your search or filters.
             </p>
@@ -125,11 +170,13 @@ function Projects({ projects, setProjects }) {
         )}
       </div>
 
-      {/* Create Project Modal */}
+      {/* Create / Edit Project Modal */}
       <ProjectModal
         show={showModal}
-        onClose={() => setShowModal(false)}
+        onClose={handleCloseModal}
         onCreate={handleCreateProject}
+        editingProject={editingProject}
+        onUpdate={handleUpdateProject}
       />
     </>
   );
