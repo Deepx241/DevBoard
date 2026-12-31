@@ -2,6 +2,9 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
+const authMiddleware = require("../middleware/authMiddleware");
+
+router.use(authMiddleware);
 
 // GET all tasks
 router.get("/", async (req, res) => {
@@ -11,9 +14,10 @@ router.get("/", async (req, res) => {
         t.*,
         p.name AS project_name
       FROM tasks t
-      LEFT JOIN projects p ON t.project_id = p.id
+      LEFT JOIN projects p ON t.project_id = p.id AND p.user_id = $1
+      WHERE t.user_id = $1
       ORDER BY t.created_at DESC
-    `);
+    `, [req.user.id]);
 
     res.status(200).json({
       success: true,
@@ -46,7 +50,8 @@ router.get("/stats", async (req, res) => {
           WHERE status = 'Completed'
         ) AS completed_tasks
       FROM tasks
-    `);
+      WHERE user_id = $1
+    `, [req.user.id]);
 
     const stats = result.rows[0];
 
@@ -75,8 +80,8 @@ router.get("/:id", async (req, res) => {
     const { id } = req.params;
 
     const result = await pool.query(
-      "SELECT * FROM tasks WHERE id = $1",
-      [id]
+      "SELECT * FROM tasks WHERE id = $1 AND user_id = $2",
+      [id, req.user.id]
     );
 
     if (result.rows.length === 0) {
@@ -121,8 +126,8 @@ router.post("/", async (req, res) => {
 
     const result = await pool.query(
       `INSERT INTO tasks
-       (title, description, status, priority, due_date, project_id)
-       VALUES ($1, $2, $3, $4, $5, $6)
+       (title, description, status, priority, due_date, project_id, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
       [
         title.trim(),
@@ -131,6 +136,7 @@ router.post("/", async (req, res) => {
         priority,
         dueDate || null,
         projectId || null,
+        req.user.id,
       ]
     );
 
@@ -178,7 +184,7 @@ router.put("/:id", async (req, res) => {
          due_date = $5,
          project_id = $6,
          updated_at = CURRENT_TIMESTAMP
-       WHERE id = $7
+       WHERE id = $7 AND user_id = $8
        RETURNING *`,
       [
         title.trim(),
@@ -188,6 +194,7 @@ router.put("/:id", async (req, res) => {
         dueDate || null,
         projectId || null,
         req.params.id,
+        req.user.id,
       ]
     );
 
@@ -217,8 +224,8 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   try {
     const result = await pool.query(
-      "DELETE FROM tasks WHERE id = $1 RETURNING *",
-      [req.params.id]
+      "DELETE FROM tasks WHERE id = $1 AND user_id = $2 RETURNING *",
+      [req.params.id, req.user.id]
     );
 
     if (result.rows.length === 0) {

@@ -17,6 +17,7 @@ function Projects({ projects, setProjects }) {
       'http://localhost:5000/api/projects',
       {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json'
         },
@@ -57,6 +58,7 @@ function Projects({ projects, setProjects }) {
       `http://localhost:5000/api/projects/${updatedProject.id}`,
       {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json'
         },
@@ -100,7 +102,8 @@ const handleDeleteProject = async (projectId) => {
     const response = await fetch(
       `http://localhost:5000/api/projects/${projectId}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        credentials: 'include'
       }
     );
 

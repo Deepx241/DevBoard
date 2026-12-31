@@ -23,7 +23,9 @@ const Tasks = ({ projects = [], onTasksChange }) => {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/tasks`);
+      const response = await fetch(`${API_URL}/tasks`, {
+        credentials: "include",
+      });
       const data = await response.json();
 
       if (!response.ok) {
@@ -54,6 +56,7 @@ const Tasks = ({ projects = [], onTasksChange }) => {
 
       const response = await fetch(url, {
         method: isEditing ? "PUT" : "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -92,6 +95,7 @@ const Tasks = ({ projects = [], onTasksChange }) => {
     try {
       const response = await fetch(`${API_URL}/tasks/${id}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       const data = await response.json();
