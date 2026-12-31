@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 
 import DashboardLayout from './components/layout/DashboardLayout';
@@ -8,7 +7,6 @@ import RecentProjects from './components/common/RecentProjects';
 import MyTasks from './components/common/MyTasks';
 import Projects from './pages/Projects';
 
-// Dashboard page content
 function Dashboard({ projects }) {
   return (
     <>
@@ -35,57 +33,72 @@ function Dashboard({ projects }) {
 }
 
 function App() {
-  const [projects, setProjects] = useState([
-    {
-      id: 1,
-      name: 'MovieFlux',
-      description: 'Movie discovery and exploration platform',
-      status: 'Active',
-      progress: 75,
-      category: 'Web Development',
-      deadline: '2026-12-30'
-    },
-    {
-      id: 2,
-      name: 'CollegeIQ',
-      description: 'Smart college management platform',
-      status: 'Completed',
-      progress: 100,
-      category: 'Full Stack',
-      deadline: '2026-11-20'
-    },
-    {
-      id: 3,
-      name: 'Problem Tracker',
-      description: 'Track coding practice and progress',
-      status: 'Active',
-      progress: 45,
-      category: 'Productivity',
-      deadline: '2027-01-15'
-    }
-  ]);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Fetch projects from backend
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch(
+          'http://localhost:5000/api/projects'
+        );
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch projects');
+        }
+
+        const data = await response.json();
+
+        setProjects(data.projects);
+
+      } catch (error) {
+        console.error('Error fetching projects:', error.message);
+        setError('Unable to load projects. Please try again.');
+
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, []);
 
   return (
     <BrowserRouter>
       <DashboardLayout>
-        <Switch>
-          <Route
-            exact
-            path="/"
-            render={() => <Dashboard projects={projects} />}
-          />
+        {loading ? (
+          <div className="text-center mt-5">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <p className="mt-2">Loading projects...</p>
+          </div>
+        ) : error ? (
+          <div className="alert alert-danger mt-3">
+            {error}
+          </div>
+        ) : (
+          <Switch>
+            <Route
+              exact
+              path="/"
+              render={() => <Dashboard projects={projects} />}
+            />
 
-          <Route
-            exact
-            path="/projects"
-            render={() => (
-              <Projects
-                projects={projects}
-                setProjects={setProjects}
-              />
-            )}
-          />
-        </Switch>
+            <Route
+              exact
+              path="/projects"
+              render={() => (
+                <Projects
+                  projects={projects}
+                  setProjects={setProjects}
+                />
+              )}
+            />
+          </Switch>
+        )}
       </DashboardLayout>
     </BrowserRouter>
   );

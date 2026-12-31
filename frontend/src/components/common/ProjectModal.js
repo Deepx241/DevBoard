@@ -16,6 +16,8 @@ function ProjectModal({
   onUpdate
 }) {
   const [formData, setFormData] = useState(initialFormData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   // Populate form when editing, otherwise reset it
   useEffect(() => {
@@ -25,11 +27,15 @@ function ProjectModal({
         description: editingProject.description || '',
         category: editingProject.category || '',
         status: editingProject.status || 'Active',
-        deadline: editingProject.deadline || ''
+        deadline: editingProject.deadline
+          ? String(editingProject.deadline).slice(0, 10)
+          : ''
       });
     } else {
       setFormData(initialFormData);
     }
+
+    setSubmitError('');
   }, [editingProject, show]);
 
   // Handle form input changes
@@ -43,26 +49,34 @@ function ProjectModal({
   };
 
   // Handle form submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (editingProject) {
-      // Update existing project
-      onUpdate({
-        ...editingProject,
-        ...formData
-      });
-    } else {
-      // Create new project
-      onCreate({
-        ...formData,
-        id: Date.now(),
-        progress: 0
-      });
-    }
+    setIsSubmitting(true);
+    setSubmitError('');
 
-    setFormData(initialFormData);
-    onClose();
+    try {
+      if (editingProject) {
+        await onUpdate({
+          ...editingProject,
+          ...formData
+        });
+      } else {
+        await onCreate({
+          ...formData,
+          progress: 0
+        });
+      }
+
+      setFormData(initialFormData);
+      onClose();
+
+    } catch (error) {
+      setSubmitError(error.message || 'Something went wrong');
+
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!show) return null;
@@ -89,12 +103,19 @@ function ProjectModal({
                 className="btn-close btn-close-white"
                 onClick={onClose}
                 aria-label="Close"
+                disabled={isSubmitting}
               ></button>
             </div>
 
             {/* Modal Form */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
+
+                {submitError && (
+                  <div className="alert alert-danger">
+                    {submitError}
+                  </div>
+                )}
 
                 {/* Project Name */}
                 <div className="mb-3">
@@ -176,12 +197,21 @@ function ProjectModal({
                   type="button"
                   className="btn btn-outline-secondary"
                   onClick={onClose}
+                  disabled={isSubmitting}
                 >
                   Cancel
                 </button>
 
-                <button type="submit" className="btn btn-primary">
-                  {editingProject ? 'Save Changes' : 'Create Project'}
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting
+                    ? 'Saving...'
+                    : editingProject
+                    ? 'Save Changes'
+                    : 'Create Project'}
                 </button>
               </div>
             </form>
