@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import Tasks from './pages/Tasks';
-import TaskModal from './components/common/TaskModal';
 import DashboardLayout from './components/layout/DashboardLayout';
 import SummaryCards from './components/common/SummaryCards';
 import RecentProjects from './components/common/RecentProjects';
 import MyTasks from './components/common/MyTasks';
 import Projects from './pages/Projects';
 
-function Dashboard({ projects }) {
+function Dashboard({ projects, taskStats, taskStatsLoading }) {
   return (
     <>
       <div className="mb-4">
@@ -18,7 +18,11 @@ function Dashboard({ projects }) {
         </p>
       </div>
 
-      <SummaryCards projects={projects} />
+      <SummaryCards
+        projects={projects}
+        taskStats={taskStats}
+        taskStatsLoading={taskStatsLoading}
+      />
 
       <div className="row mt-4">
         <div className="col-12 col-xl-6">
@@ -38,7 +42,16 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Fetch projects from backend
+  const [taskStats, setTaskStats] = useState({
+    totalTasks: 0,
+    pendingTasks: 0,
+    inProgressTasks: 0,
+    completedTasks: 0,
+  });
+
+  const [taskStatsLoading, setTaskStatsLoading] = useState(true);
+
+  // Fetch projects
   useEffect(() => {
     const fetchProjects = async () => {
       try {
@@ -51,7 +64,6 @@ function App() {
         }
 
         const data = await response.json();
-
         setProjects(data.projects);
 
       } catch (error) {
@@ -65,6 +77,38 @@ function App() {
 
     fetchProjects();
   }, []);
+
+  // Reusable function to fetch task statistics
+  const fetchTaskStats = useCallback(async () => {
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/tasks/stats'
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch task statistics');
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch task statistics');
+      }
+
+      setTaskStats(data.stats);
+
+    } catch (error) {
+      console.error('Error fetching task statistics:', error.message);
+
+    } finally {
+      setTaskStatsLoading(false);
+    }
+  }, []);
+
+  // Fetch statistics when App first loads
+  useEffect(() => {
+    fetchTaskStats();
+  }, [fetchTaskStats]);
 
   return (
     <BrowserRouter>
@@ -85,13 +129,26 @@ function App() {
             <Route
               exact
               path="/"
-              render={() => <Dashboard projects={projects} />}
+              render={() => (
+                <Dashboard
+                  projects={projects}
+                  taskStats={taskStats}
+                  taskStatsLoading={taskStatsLoading}
+                />
+              )}
             />
+
             <Route
               exact
               path="/tasks"
-              render={() => <Tasks projects={projects} />}
+              render={() => (
+                <Tasks
+                  projects={projects}
+                  onTasksChange={fetchTaskStats}
+                />
+              )}
             />
+
             <Route
               exact
               path="/projects"

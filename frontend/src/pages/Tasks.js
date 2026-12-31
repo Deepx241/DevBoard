@@ -4,7 +4,7 @@ import TaskModal from "../components/common/TaskModal";
 
 const API_URL = "http://localhost:5000/api";
 
-const Tasks = ({ projects = [] }) => {
+const Tasks = ({ projects = [], onTasksChange }) => {
   const [tasks, setTasks] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,6 @@ const Tasks = ({ projects = [] }) => {
     }
   };
 
-  // Fetch tasks when component loads
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -68,6 +67,11 @@ const Tasks = ({ projects = [] }) => {
       }
 
       await fetchTasks();
+
+      // Refresh Dashboard statistics
+      if (onTasksChange) {
+        await onTasksChange();
+      }
 
       setShowModal(false);
       setEditingTask(null);
@@ -99,19 +103,22 @@ const Tasks = ({ projects = [] }) => {
       setTasks((previousTasks) =>
         previousTasks.filter((task) => task.id !== id)
       );
+
+      // Refresh Dashboard statistics
+      if (onTasksChange) {
+        await onTasksChange();
+      }
     } catch (err) {
       console.error("Error deleting task:", err);
       alert(err.message || "Unable to delete task");
     }
   };
 
-  // Open modal for creating a task
   const handleCreateTask = () => {
     setEditingTask(null);
     setShowModal(true);
   };
 
-  // Open modal for editing a task
   const handleEditTask = (task) => {
     setEditingTask(task);
     setShowModal(true);
@@ -136,7 +143,6 @@ const Tasks = ({ projects = [] }) => {
     });
   }, [tasks, searchTerm, statusFilter, priorityFilter]);
 
-  // Calculate task statistics
   const pendingTasks = tasks.filter(
     (task) => task.status === "Pending"
   ).length;
@@ -177,7 +183,6 @@ const Tasks = ({ projects = [] }) => {
 
   return (
     <div className="container-fluid py-4 text-light">
-      {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
           <h2 className="fw-bold mb-1">My Tasks</h2>
@@ -194,7 +199,6 @@ const Tasks = ({ projects = [] }) => {
         </button>
       </div>
 
-      {/* Statistics */}
       <div className="row g-3 mb-4">
         {[
           { label: "Pending", value: pendingTasks },
@@ -217,7 +221,6 @@ const Tasks = ({ projects = [] }) => {
         ))}
       </div>
 
-      {/* Search and filters */}
       <div
         className="card p-3 mb-4"
         style={{
@@ -264,7 +267,6 @@ const Tasks = ({ projects = [] }) => {
         </div>
       </div>
 
-      {/* Tasks table */}
       <div
         className="card p-3"
         style={{
@@ -321,9 +323,7 @@ const Tasks = ({ projects = [] }) => {
                       </div>
                     </td>
 
-                    <td>
-                      {task.project_name || "Standalone"}
-                    </td>
+                    <td>{task.project_name || "Standalone"}</td>
 
                     <td>
                       <span className={getPriorityClass(task.priority)}>
@@ -368,7 +368,6 @@ const Tasks = ({ projects = [] }) => {
         )}
       </div>
 
-      {/* Task modal */}
       {showModal && (
         <TaskModal
           task={editingTask}

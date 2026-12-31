@@ -30,6 +30,45 @@ router.get("/", async (req, res) => {
   }
 });
 
+// GET task statistics
+router.get("/stats", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        COUNT(*) AS total_tasks,
+        COUNT(*) FILTER (
+          WHERE status = 'Pending'
+        ) AS pending_tasks,
+        COUNT(*) FILTER (
+          WHERE status = 'In Progress'
+        ) AS in_progress_tasks,
+        COUNT(*) FILTER (
+          WHERE status = 'Completed'
+        ) AS completed_tasks
+      FROM tasks
+    `);
+
+    const stats = result.rows[0];
+
+    res.status(200).json({
+      success: true,
+      stats: {
+        totalTasks: Number(stats.total_tasks),
+        pendingTasks: Number(stats.pending_tasks),
+        inProgressTasks: Number(stats.in_progress_tasks),
+        completedTasks: Number(stats.completed_tasks),
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching task statistics:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch task statistics",
+    });
+  }
+});
+
 // GET task by ID
 router.get("/:id", async (req, res) => {
   try {
