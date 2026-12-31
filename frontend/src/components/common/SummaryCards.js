@@ -1,7 +1,7 @@
 
 import React from 'react';
 
-function SummaryCards({ projects }) {
+function SummaryCards({ projects, taskStats, taskStatsLoading }) {
   const totalProjects = projects.length;
 
   const activeProjects = projects.filter(
@@ -12,7 +12,7 @@ function SummaryCards({ projects }) {
     (project) => project.status === 'Completed'
   ).length;
 
-  const stats = [
+  const projectStats = [
     {
       title: 'Total Projects',
       value: totalProjects,
@@ -45,7 +45,38 @@ function SummaryCards({ projects }) {
     }
   ];
 
-  return (
+  const taskStatsList = [
+    {
+      title: 'Total Tasks',
+      value: taskStats.totalTasks,
+      icon: 'bi-list-task',
+      color: 'primary',
+      description: 'All workspace tasks'
+    },
+    {
+      title: 'Pending Tasks',
+      value: taskStats.pendingTasks,
+      icon: 'bi-clock',
+      color: 'warning',
+      description: 'Waiting to be started'
+    },
+    {
+      title: 'In Progress Tasks',
+      value: taskStats.inProgressTasks,
+      icon: 'bi-arrow-repeat',
+      color: 'info',
+      description: 'Currently being worked on'
+    },
+    {
+      title: 'Completed Tasks',
+      value: taskStats.completedTasks,
+      icon: 'bi-check-circle',
+      color: 'success',
+      description: 'Successfully finished'
+    }
+  ];
+
+  const renderCards = (stats) => (
     <div className="row g-3">
       {stats.map((stat, index) => (
         <div className="col-12 col-sm-6 col-xl-3" key={index}>
@@ -69,6 +100,24 @@ function SummaryCards({ projects }) {
         </div>
       ))}
     </div>
+  );
+
+  return (
+    <>
+      <h5 className="fw-bold mb-3">Project Overview</h5>
+
+      {renderCards(projectStats)}
+
+      <h5 className="fw-bold mt-4 mb-3">Task Overview</h5>
+
+      {taskStatsLoading ? (
+        <div className="text-secondary">
+          Loading task statistics...
+        </div>
+      ) : (
+        renderCards(taskStatsList)
+      )}
+    </>
   );
 }
 
