@@ -5,11 +5,10 @@ import { NavLink } from 'react-router-dom';
 function Sidebar() {
   return (
     <aside
-      className="offcanvas-lg offcanvas-start bg-dark text-white border-end border-secondary"
+      className="offcanvas-lg offcanvas-start devboard-sidebar text-white border-end"
       tabIndex="-1"
       id="sidebar"
       aria-labelledby="sidebarLabel"
-      style={{ width: '260px' }}
     >
       {/* Mobile Sidebar Header */}
       <div className="offcanvas-header border-bottom border-secondary d-lg-none">
@@ -38,7 +37,7 @@ function Sidebar() {
             <NavLink
               exact
               to="/"
-              className="nav-link text-secondary text-start w-100"
+              className="nav-link devboard-nav-link text-start w-100"
               activeClassName="active"
             >
               <i className="bi bi-grid me-3"></i>
@@ -49,7 +48,7 @@ function Sidebar() {
           <li>
             <NavLink
               to="/tasks"
-              className="nav-link text-secondary text-start w-100"
+              className="nav-link devboard-nav-link text-start w-100"
               activeClassName="active"
             >
               <i className="bi bi-check2-square me-3"></i>
@@ -60,7 +59,7 @@ function Sidebar() {
           <li>
             <NavLink
               to="/projects"
-              className="nav-link text-secondary text-start w-100"
+              className="nav-link devboard-nav-link text-start w-100"
               activeClassName="active"
             >
               <i className="bi bi-kanban me-3"></i>
@@ -71,7 +70,7 @@ function Sidebar() {
           <li>
             <NavLink
               to="/calendar"
-              className="nav-link text-secondary text-start w-100"
+              className="nav-link devboard-nav-link text-start w-100"
               activeClassName="active"
             >
               <i className="bi bi-calendar3 me-3"></i>
@@ -93,7 +92,7 @@ function Sidebar() {
             <li>
               <NavLink
                 to="/team"
-                className="nav-link text-secondary text-start w-100"
+                className="nav-link devboard-nav-link text-start w-100"
                 activeClassName="active"
               >
                 <i className="bi bi-people me-3"></i>
@@ -104,7 +103,7 @@ function Sidebar() {
             <li>
               <NavLink
                 to="/settings"
-                className="nav-link text-secondary text-start w-100"
+                className="nav-link devboard-nav-link text-start w-100"
                 activeClassName="active"
               >
                 <i className="bi bi-gear me-3"></i>

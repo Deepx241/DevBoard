@@ -1,36 +1,37 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 function MyTasks() {
-  const tasks = [
-    {
-      title: 'Complete authentication UI',
-      project: 'MovieFlux',
-      priority: 'High',
-      priorityColor: 'danger',
-      dueDate: 'Dec 28, 2026',
-      status: 'In Progress',
-      statusColor: 'primary'
-    },
-    {
-      title: 'Design dashboard homepage',
-      project: 'CollegeIQ',
-      priority: 'Medium',
-      priorityColor: 'warning',
-      dueDate: 'Dec 30, 2026',
-      status: 'To Do',
-      statusColor: 'secondary'
-    },
-    {
-      title: 'Implement problem filtering',
-      project: 'Problem Tracker',
-      priority: 'Low',
-      priorityColor: 'success',
-      dueDate: 'Jan 02, 2027',
-      status: 'Review',
-      statusColor: 'info'
-    }
-  ];
+  const [tasks, setTasks] = useState([]);
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/tasks', {
+          credentials: 'include'
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        setTasks((data.tasks || []).slice(0, 3));
+      } catch (error) {
+        console.error('Error fetching dashboard tasks:', error);
+      }
+    };
+
+    fetchTasks();
+  }, []);
+
+  const getPriorityColor = (priority) => ({
+    High: 'danger',
+    Medium: 'warning',
+    Low: 'success'
+  }[priority] || 'secondary');
+
+  const getStatusColor = (status) => ({
+    'In Progress': 'primary',
+    Pending: 'secondary',
+    Completed: 'success'
+  }[status] || 'secondary');
 
   return (
     <div className="card bg-dark border-secondary mt-4">
@@ -55,29 +56,38 @@ function MyTasks() {
 
             <tbody>
               {tasks.map((task) => (
-                <tr key={task.title}>
+                <tr key={task.id}>
                   <td className="ps-3">
                     <div className="text-white">{task.title}</div>
                     <small className="text-secondary">
-                      {task.project}
+                      {task.project_name || 'Standalone'}
                     </small>
                   </td>
 
                   <td>
-                    <span className={`badge bg-${task.priorityColor}`}>
+                    <span className={`badge bg-${getPriorityColor(task.priority)}`}>
                       {task.priority}
                     </span>
                   </td>
 
-                  <td className="text-secondary">{task.dueDate}</td>
+                  <td className="text-secondary">
+                    {task.due_date ? String(task.due_date).slice(0, 10) : 'Not set'}
+                  </td>
 
                   <td className="pe-3">
-                    <span className={`badge bg-${task.statusColor}`}>
+                    <span className={`badge bg-${getStatusColor(task.status)}`}>
                       {task.status}
                     </span>
                   </td>
                 </tr>
               ))}
+              {tasks.length === 0 && (
+                <tr>
+                  <td colSpan="4" className="text-center text-secondary py-3">
+                    No tasks yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

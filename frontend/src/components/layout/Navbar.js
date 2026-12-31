@@ -1,7 +1,32 @@
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 function Navbar() {
+  const { logout, user } = useAuth();
+  const history = useHistory();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const displayName = user?.name || 'Account';
+  const initials = displayName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleLogout = async () => {
+    try {
+      setLoggingOut(true);
+      await logout();
+      history.replace('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <nav className="navbar navbar-dark bg-dark border-bottom border-secondary px-2 py-2">
       <div className="container-fluid flex-nowrap">
@@ -39,55 +64,59 @@ function Navbar() {
             />
           </form>
 
-          <button className="btn btn-dark position-relative">
-            <i className="bi bi-bell fs-5"></i>
-            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-              3
-            </span>
-          </button>
-
           <div className="dropdown">
             <button
               className="btn btn-dark dropdown-toggle d-flex align-items-center"
               data-bs-toggle="dropdown"
             >
-              <span className="badge rounded-circle bg-primary p-2 me-2">
-                D
+              <span className="navbar-avatar me-2">
+                {initials}
               </span>
-              Deep
+              {displayName}
             </button>
 
             <ul className="dropdown-menu dropdown-menu-end">
               <li><button className="dropdown-item">My Profile</button></li>
               <li><button className="dropdown-item">Settings</button></li>
               <li><hr className="dropdown-divider" /></li>
-              <li><button className="dropdown-item text-danger">Logout</button></li>
+              <li>
+                <button
+                  className="dropdown-item text-danger"
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                >
+                  {loggingOut ? 'Logging out...' : 'Logout'}
+                </button>
+              </li>
             </ul>
           </div>
         </div>
 
         {/* Mobile Actions */}
         <div className="d-flex d-lg-none align-items-center gap-2">
-          <button className="btn btn-dark position-relative">
-            <i className="bi bi-bell fs-5"></i>
-            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-              3
-            </span>
-          </button>
-
           <div className="dropdown">
             <button
               className="btn btn-dark dropdown-toggle"
               data-bs-toggle="dropdown"
             >
-              <span className="badge rounded-circle bg-primary p-2">D</span>
+              <span className="navbar-avatar">{initials}</span>
             </button>
 
             <ul className="dropdown-menu dropdown-menu-end">
               <li><button className="dropdown-item">My Profile</button></li>
               <li><button className="dropdown-item">Settings</button></li>
               <li><hr className="dropdown-divider" /></li>
-              <li><button className="dropdown-item text-danger">Logout</button></li>
+              <li>
+                <button
+                  className="dropdown-item text-danger"
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                >
+                  {loggingOut ? 'Logging out...' : 'Logout'}
+                </button>
+              </li>
             </ul>
           </div>
         </div>

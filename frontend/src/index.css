@@ -13,3 +13,53 @@ body {
 #root {
   min-height: 100vh;
 }
+
+.offcanvas-lg.devboard-sidebar {
+  width: 270px;
+  background-color: #171c24 !important;
+  border-color: #303846 !important;
+}
+
+.devboard-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.7rem;
+  color: #aeb8c7 !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.devboard-nav-link:hover {
+  color: #fff !important;
+  background: #252d39;
+}
+
+.devboard-sidebar .nav.nav-pills .nav-link.devboard-nav-link.active,
+.devboard-sidebar .nav.nav-pills .nav-link.devboard-nav-link.active:hover {
+  color: #b7c1cf !important;
+  background: #252b34 !important;
+  box-shadow: inset 3px 0 0 #687587;
+}
+
+.devboard-nav-link i {
+  width: 1.25rem;
+  color: #9aa8bb;
+}
+
+.devboard-sidebar .nav.nav-pills .nav-link.devboard-nav-link.active i {
+  color: #9eabba;
+}
+
+.navbar-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #1769e8;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
