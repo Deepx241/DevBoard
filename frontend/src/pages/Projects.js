@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import ProjectCard from '../components/common/ProjectCard';
@@ -12,23 +11,38 @@ function Projects({ projects, setProjects }) {
   const [showModal, setShowModal] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
 
-  // Create a new project
-  const handleCreateProject = (newProject) => {
+  // Create a new project in PostgreSQL
+  const handleCreateProject = async (newProject) => {
+    const response = await fetch(
+      'http://localhost:5000/api/projects',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(newProject)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to create project');
+    }
+
     setProjects((prevProjects) => [
       ...prevProjects,
       {
-        ...newProject,
+        ...data.project,
         statusColor:
-          newProject.status === 'Completed'
+          data.project.status === 'Completed'
             ? 'success'
-            : newProject.status === 'On Hold'
+            : data.project.status === 'On Hold'
             ? 'warning'
             : 'primary',
         progressColor: 'primary'
       }
     ]);
-
-    setShowModal(false);
   };
 
   // Select project for editing
@@ -37,41 +51,75 @@ function Projects({ projects, setProjects }) {
     setShowModal(true);
   };
 
-  // Update existing project
-  const handleUpdateProject = (updatedProject) => {
+  // Update existing project in PostgreSQL
+  const handleUpdateProject = async (updatedProject) => {
+    const response = await fetch(
+      `http://localhost:5000/api/projects/${updatedProject.id}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedProject)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to update project');
+    }
+
     setProjects((prevProjects) =>
       prevProjects.map((project) =>
         project.id === updatedProject.id
           ? {
-              ...project,
-              ...updatedProject,
+              ...data.project,
               statusColor:
-                updatedProject.status === 'Completed'
+                data.project.status === 'Completed'
                   ? 'success'
-                  : updatedProject.status === 'On Hold'
+                  : data.project.status === 'On Hold'
                   ? 'warning'
-                  : 'primary'
+                  : 'primary',
+              progressColor: 'primary'
             }
           : project
       )
     );
-
-    setEditingProject(null);
-    setShowModal(false);
   };
 
-  // Delete project
-  const handleDeleteProject = (projectId) => {
-    const confirmDelete = window.confirm(
-      'Are you sure you want to delete this project?'
+ // Delete project from PostgreSQL
+const handleDeleteProject = async (projectId) => {
+  const confirmDelete = window.confirm(
+    'Are you sure you want to delete this project?'
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/projects/${projectId}`,
+      {
+        method: 'DELETE'
+      }
     );
 
-    if (!confirmDelete) return;
+    const data = await response.json();
 
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to delete project');
+    }
+
+    // Remove deleted project from React state
     setProjects((prevProjects) =>
       prevProjects.filter((project) => project.id !== projectId)
     );
-  };
+
+  } catch (error) {
+    console.error('Error deleting project:', error.message);
+    alert(error.message || 'Unable to delete project');
+  }
+};
 
   // Close modal
   const handleCloseModal = () => {
