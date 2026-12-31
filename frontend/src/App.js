@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
-
+import Tasks from './pages/Tasks';
+import TaskModal from './components/common/TaskModal';
 import DashboardLayout from './components/layout/DashboardLayout';
 import SummaryCards from './components/common/SummaryCards';
 import RecentProjects from './components/common/RecentProjects';
@@ -86,7 +87,11 @@ function App() {
               path="/"
               render={() => <Dashboard projects={projects} />}
             />
-
+            <Route
+              exact
+              path="/tasks"
+              render={() => <Tasks projects={projects} />}
+            />
             <Route
               exact
               path="/projects"
